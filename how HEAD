@@ -1,0 +1,71 @@
+[33mcommit 42940e55f1ae331fa5afc76ada91751f70c2f933[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m
+Author: AboMaryam <gafaralzake@gmail.com>
+Date:   Sat Jun 6 01:45:04 2026 +0300
+
+    First commit - Resume Builder Project
+
+ .gitignore                                 |  48 [32m++[m
+ accounts/__init__.py                       |   0
+ accounts/admin.py                          |   3 [32m+[m
+ accounts/apps.py                           |   5 [32m+[m
+ accounts/migrations/0001_initial.py        | 134 [32m++++++[m
+ accounts/migrations/__init__.py            |   0
+ accounts/models.py                         |  13 [32m+[m
+ accounts/tests.py                          |   3 [32m+[m
+ accounts/views.py                          |   3 [32m+[m
+ config/__init__.py                         |   0
+ config/asgi.py                             |  16 [32m+[m
+ config/settings.py                         | 269 [32m+++++++++++[m
+ config/urls.py                             |  20 [32m+[m
+ config/wsgi.py                             |  16 [32m+[m
+ donations/__init__.py                      |   0
+ donations/admin.py                         |   3 [32m+[m
+ donations/apps.py                          |  10 [32m+[m
+ donations/forms.py                         |  49 [32m++[m
+ donations/migrations/0001_initial.py       |  97 [32m++++[m
+ donations/migrations/__init__.py           |   0
+ donations/models.py                        |  34 [32m++[m
+ donations/signals.py                       |  28 [32m++[m
+ donations/tests.py                         |   3 [32m+[m
+ donations/urls.py                          |  11 [32m+[m
+ donations/views.py                         | 136 [32m++++++[m
+ legal/__init__.py                          |   0
+ legal/admin.py                             |   3 [32m+[m
+ legal/apps.py                              |   5 [32m+[m
+ legal/migrations/__init__.py               |   0
+ legal/models.py                            |   3 [32m+[m
+ legal/tests.py                             |   3 [32m+[m
+ legal/urls.py                              |   9 [32m+[m
+ legal/views.py                             |   7 [32m+[m
+ manage.py                                  |  22 [32m+[m
+ requirements.txt                           |  35 [32m++[m
+ resumes/__init__.py                        |   0
+ resumes/admin.py                           |  59 [32m+++[m
+ resumes/apps.py                            |   5 [32m+[m
+ resumes/forms.py                           | 137 [32m++++++[m
+ resumes/migrations/0001_initial.py         | 377 [32m++++++++++++++++[m
+ resumes/migrations/0002_resumeview.py      |  42 [32m++[m
+ resumes/migrations/0003_project.py         |  54 [32m+++[m
+ resumes/migrations/__init__.py             |   0
+ resumes/models.py                          | 193 [32m++++++++[m
+ resumes/tests.py                           |   3 [32m+[m
+ resumes/urls.py                            |  15 [32m+[m
+ resumes/views.py                           | 206 [32m+++++++++[m
+ templates/account/login.html               | 106 [32m+++++[m
+ templates/account/logout.html              |  37 [32m++[m
+ templates/account/password_reset.html      |  62 [32m+++[m
+ templates/account/password_reset_done.html |  33 [32m++[m
+ templates/account/signup.html              |  98 [32m++++[m
+ templates/base.html                        | 162 [32m+++++++[m
+ templates/donations/donate.html            | 201 [32m+++++++++[m
+ templates/donations/paypal_payment.html    |  33 [32m++[m
+ templates/legal/privacy.html               | 158 [32m+++++++[m
+ templates/legal/terms.html                 | 112 [32m+++++[m
+ templates/resumes/confirm_delete.html      |  36 [32m++[m
+ templates/resumes/create_resume.html       | 691 [32m+++++++++++++++++++++++++++++[m
+ templates/resumes/dashboard.html           | 121 [32m+++++[m
+ templates/resumes/home.html                |  61 [32m+++[m
+ templates/resumes/pdf_template.html        | 194 [32m++++++++[m
+ templates/resumes/preview_resume.html      | 261 [32m+++++++++++[m
+ templates/resumes/public_resume.html       | 427 [32m++++++++++++++++++[m
+ 64 files changed, 4872 insertions(+)

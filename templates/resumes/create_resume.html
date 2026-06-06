@@ -1,0 +1,691 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}إنشاء سيرة ذاتية جديدة{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-section {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        margin-bottom: 30px;
+        box-shadow: 0 0 20px rgba(0,0,0,0.05);
+    }
+    
+    .form-section h4 {
+        color: #667eea;
+        border-right: 4px solid #667eea;
+        padding-right: 15px;
+        margin-bottom: 20px;
+    }
+    
+    .dynamic-formset {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 10px;
+        margin-bottom: 15px;
+        position: relative;
+        border: 1px solid #dee2e6;
+    }
+    
+    .btn-add {
+        background: #28a745;
+        color: white;
+        border: none;
+        padding: 8px 20px;
+        border-radius: 20px;
+        margin-top: 10px;
+    }
+    
+    .btn-add:hover {
+        background: #218838;
+    }
+    
+    .btn-remove {
+        background: #dc3545;
+        color: white;
+        border: none;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 12px;
+        margin-top: 10px;
+    }
+    
+    .required-field::after {
+        content: " *";
+        color: red;
+    }
+    
+    .nav-tabs .nav-link {
+        color: #667eea;
+        font-weight: 500;
+    }
+    
+    .nav-tabs .nav-link.active {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+    }
+    
+    .tab-pane {
+        padding: 20px 0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">
+                        {% if edit_mode %}
+                        <i class="fas fa-edit"></i> تعديل السيرة الذاتية
+                        {% else %}
+                        <i class="fas fa-plus-circle"></i> إنشاء سيرة ذاتية جديدة
+                        {% endif %}
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data" id="resumeForm">
+                        {% csrf_token %}
+                        
+                        <!-- Tabs -->
+                        <ul class="nav nav-tabs mb-4" id="resumeTabs" role="tablist">
+                            <li class="nav-item">
+                                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#basicInfo" type="button">
+                                    <i class="fas fa-user"></i> المعلومات الأساسية
+                                </button>
+                            </li>
+                            <li class="nav-item">
+                                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#experience" type="button">
+                                    <i class="fas fa-briefcase"></i> الخبرات
+                                </button>
+                            </li>
+                            <li class="nav-item">
+                                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#education" type="button">
+                                    <i class="fas fa-graduation-cap"></i> التعليم
+                                </button>
+                            </li>
+                            <li class="nav-item">
+                                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#skills" type="button">
+                                    <i class="fas fa-code"></i> المهارات
+                                </button>
+                            </li>
+                            <li class="nav-item">
+                                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#languages" type="button">
+                                    <i class="fas fa-language"></i> اللغات
+                                </button>
+                            </li>
+                            <li class="nav-item">
+                                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#certificates" type="button">
+                                    <i class="fas fa-certificate"></i> الشهادات
+                                </button>
+                            </li>
+                        </ul>
+                        
+                        <div class="tab-content">
+                            <!-- تبويب المعلومات الأساسية -->
+                            <div class="tab-pane fade show active" id="basicInfo">
+                                <div class="form-section">
+                                    <h4>معلومات السيرة</h4>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label required-field">عنوان السيرة</label>
+                                            {{ form.title }}
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+    <label class="form-label required-field">اختر القالب</label>
+    {{ form.template }}
+    
+    <!-- معرض القوالب المصغر -->
+    <div class="row mt-3 g-2">
+        <div class="col-md-3">
+            <div class="template-card text-center p-2 border rounded cursor-pointer" data-template-value="modern" onclick="selectTemplate('modern')">
+                <div class="template-preview-modern p-2 rounded">
+                    <i class="fas fa-magic fa-2x text-primary"></i>
+                    <div class="template-mini-bar bg-primary mt-1" style="height: 3px; width: 40px; margin: 0 auto;"></div>
+                    <div class="template-mini-bar bg-secondary mt-1" style="height: 2px; width: 25px; margin: 0 auto;"></div>
+                </div>
+                <p class="small mb-0 mt-1">حديث</p>
+                <span class="badge bg-primary template-badge" style="display: none;">✓</span>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="template-card text-center p-2 border rounded cursor-pointer" data-template-value="professional" onclick="selectTemplate('professional')">
+                <div class="template-preview-professional p-2 rounded">
+                    <i class="fas fa-briefcase fa-2x text-dark"></i>
+                    <div class="template-mini-bar bg-dark mt-1" style="height: 4px; width: 40px; margin: 0 auto;"></div>
+                    <div class="template-mini-bar bg-secondary mt-1" style="height: 2px; width: 30px; margin: 0 auto;"></div>
+                </div>
+                <p class="small mb-0 mt-1">احترافي</p>
+                <span class="badge bg-primary template-badge" style="display: none;">✓</span>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="template-card text-center p-2 border rounded cursor-pointer" data-template-value="creative" onclick="selectTemplate('creative')">
+                <div class="template-preview-creative p-2 rounded">
+                    <i class="fas fa-palette fa-2x text-warning"></i>
+                    <div class="template-mini-bar bg-warning mt-1" style="height: 3px; width: 45px; margin: 0 auto;"></div>
+                    <div class="template-mini-bar bg-danger mt-1" style="height: 2px; width: 20px; margin: 0 auto;"></div>
+                </div>
+                <p class="small mb-0 mt-1">إبداعي</p>
+                <span class="badge bg-primary template-badge" style="display: none;">✓</span>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="template-card text-center p-2 border rounded cursor-pointer" data-template-value="minimal" onclick="selectTemplate('minimal')">
+                <div class="template-preview-minimal p-2 rounded">
+                    <i class="fas fa-square fa-2x text-secondary"></i>
+                    <div class="template-mini-bar bg-secondary mt-1" style="height: 2px; width: 35px; margin: 0 auto;"></div>
+                    <div class="template-mini-bar bg-secondary mt-1" style="height: 1px; width: 20px; margin: 0 auto;"></div>
+                </div>
+                <p class="small mb-0 mt-1">بسيط</p>
+                <span class="badge bg-primary template-badge" style="display: none;">✓</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- وصف القالب -->
+    <div id="templateDescription" class="mt-2 small text-muted">
+        <i class="fas fa-info-circle"></i> 
+        <span id="templateDescriptionText">القالب الحديث: تصميم عصري بألوان متدرجة، مناسب لجميع المجالات</span>
+    </div>
+</div>
+
+<style>
+    .cursor-pointer {
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .template-card {
+        transition: all 0.3s ease;
+        position: relative;
+        background: white;
+    }
+    
+    .template-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        border-color: #667eea !important;
+    }
+    
+    .template-card.active {
+        border: 2px solid #667eea !important;
+        background: #f8f9ff;
+    }
+    
+    .template-badge {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        font-size: 10px;
+        border-radius: 10px;
+        padding: 2px 6px;
+    }
+    
+    /* معاينة مصغرة للقوالب */
+    .template-preview-modern {
+        background: linear-gradient(135deg, #667eea20 0%, #764ba220 100%);
+    }
+    
+    .template-preview-professional {
+        background: #f0f2f5;
+    }
+    
+    .template-preview-creative {
+        background: #fff9f0;
+    }
+    
+    .template-preview-minimal {
+        background: #fafafa;
+    }
+    
+    /* إخفاء حقل select الأصلي مع الاحتفاظ بوظيفته */
+    #id_template {
+        display: none;
+    }
+</style>
+
+<script>
+    // تعيين القالب المحدد مسبقاً
+    document.addEventListener('DOMContentLoaded', function() {
+        const currentTemplate = document.getElementById('id_template').value || 'modern';
+        selectTemplate(currentTemplate);
+    });
+    
+    function selectTemplate(templateValue) {
+        // تحديث الحقل المخفي
+        document.getElementById('id_template').value = templateValue;
+        
+        // إزالة التحديد من جميع البطاقات
+        document.querySelectorAll('.template-card').forEach(card => {
+            card.classList.remove('active');
+            card.style.border = '1px solid #dee2e6';
+            const badge = card.querySelector('.template-badge');
+            if (badge) badge.style.display = 'none';
+        });
+        
+        // إضافة التحديد للبطاقة المختارة
+        const selectedCard = document.querySelector(`.template-card[data-template-value="${templateValue}"]`);
+        if (selectedCard) {
+            selectedCard.classList.add('active');
+            selectedCard.style.border = '2px solid #667eea';
+            const badge = selectedCard.querySelector('.template-badge');
+            if (badge) badge.style.display = 'inline-block';
+        }
+        
+        // تحديث الوصف
+        const descriptions = {
+            modern: '✨ القالب الحديث: تصميم عصري بألوان متدرجة (بنفسجي-أزرق)، مناسب لجميع المجالات، يبرز المهارات والخبرات بشكل جذاب.',
+            professional: '💼 القالب الاحترافي: تصميم رسمي بعمودين، مناسب للشركات الكبرى والمناصب القيادية، يركز على الخبرات والمهارات.',
+            creative: '🎨 القالب الإبداعي: تصميم فني بألوان زاهية (أحمر-أصفر)، مناسب للمصممين والفنانين وأصحاب المهن الإبداعية.',
+            minimal: '📄 القالب البسيط: تصميم نظيف وبسيط، مناسب للطباعة والقطاعات التقليدية، يركز على المحتوى دون تشتيت.'
+        };
+        
+        const descriptionText = document.getElementById('templateDescriptionText');
+        if (descriptionText) {
+            descriptionText.textContent = descriptions[templateValue] || descriptions.modern;
+        }
+    }
+</script>
+                                    </div>
+                                    
+                                    <h4 class="mt-4">المعلومات الشخصية</h4>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label required-field">الاسم الكامل</label>
+                                            {{ form.full_name }}
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label required-field">المسمى الوظيفي</label>
+                                            {{ form.job_title }}
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label required-field">البريد الإلكتروني</label>
+                                            {{ form.email }}
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label required-field">رقم الهاتف</label>
+                                            {{ form.phone }}
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">العنوان</label>
+                                            {{ form.address }}
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">تاريخ الميلاد</label>
+                                            {{ form.birth_date }}
+                                        </div>
+                                        <div class="col-md-12 mb-3">
+                                            <label class="form-label">الصورة الشخصية</label>
+                                            {{ form.profile_image }}
+                                        </div>
+                                    </div>
+                                    
+                                    <h4 class="mt-4">الملخص المهني</h4>
+                                    <div class="mb-3">
+                                        {{ form.summary }}
+                                    </div>
+                                    
+                                    <h4 class="mt-4">الروابط الاجتماعية</h4>
+                                    <div class="row">
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">LinkedIn</label>
+                                            {{ form.linkedin }}
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">GitHub</label>
+                                            {{ form.github }}
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">الموقع الشخصي</label>
+                                            {{ form.personal_website }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- تبويب الخبرات -->
+                            <div class="tab-pane fade" id="experience">
+                                <div class="form-section">
+                                    <h4>الخبرات العملية</h4>
+                                    {{ experience_formset.management_form }}
+                                    <div id="experience-forms">
+                                        {% for exp_form in experience_formset %}
+                                        <div class="dynamic-formset" id="experience-{{ forloop.counter0 }}">
+                                            <div class="row">
+                                                <div class="col-md-6 mb-2">
+                                                    <label class="form-label">اسم الشركة</label>
+                                                    {{ exp_form.company }}
+                                                </div>
+                                                <div class="col-md-6 mb-2">
+                                                    <label class="form-label">المسمى الوظيفي</label>
+                                                    {{ exp_form.position }}
+                                                </div>
+                                                <div class="col-md-12 mb-2">
+                                                    <label class="form-label">الموقع</label>
+                                                    {{ exp_form.location }}
+                                                </div>
+                                                <div class="col-md-6 mb-2">
+                                                    <label class="form-label">تاريخ البدء</label>
+                                                    {{ exp_form.start_date }}
+                                                </div>
+                                                <div class="col-md-6 mb-2">
+                                                    <label class="form-label">تاريخ الانتهاء</label>
+                                                    {{ exp_form.end_date }}
+                                                </div>
+                                                <div class="col-md-12 mb-2">
+                                                    <label class="form-check-label">
+                                                        {{ exp_form.is_current }} وظيفة حالية
+                                                    </label>
+                                                </div>
+                                                <div class="col-md-12 mb-2">
+                                                    <label class="form-label">وصف المهام</label>
+                                                    {{ exp_form.description }}
+                                                </div>
+                                            </div>
+                                            <button type="button" class="btn-remove" onclick="removeForm('experience', this)">حذف</button>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                    <button type="button" class="btn-add" onclick="addForm('experience')">
+                                        <i class="fas fa-plus"></i> إضافة خبرة
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- تبويب التعليم -->
+                            <div class="tab-pane fade" id="education">
+                                <div class="form-section">
+                                    <h4>التعليم والمؤهلات</h4>
+                                    {{ education_formset.management_form }}
+                                    <div id="education-forms">
+                                        {% for edu_form in education_formset %}
+                                        <div class="dynamic-formset" id="education-{{ forloop.counter0 }}">
+                                            <div class="row">
+                                                <div class="col-md-6 mb-2">
+                                                    <label class="form-label">المؤسسة التعليمية</label>
+                                                    {{ edu_form.institution }}
+                                                </div>
+                                                <div class="col-md-6 mb-2">
+                                                    <label class="form-label">الدرجة العلمية</label>
+                                                    {{ edu_form.degree }}
+                                                </div>
+                                                <div class="col-md-12 mb-2">
+                                                    <label class="form-label">التخصص</label>
+                                                    {{ edu_form.field_of_study }}
+                                                </div>
+                                                <div class="col-md-6 mb-2">
+                                                    <label class="form-label">تاريخ البدء</label>
+                                                    {{ edu_form.start_date }}
+                                                </div>
+                                                <div class="col-md-6 mb-2">
+                                                    <label class="form-label">تاريخ التخرج</label>
+                                                    {{ edu_form.end_date }}
+                                                </div>
+                                                <div class="col-md-12 mb-2">
+                                                    <label class="form-check-label">
+                                                        {{ edu_form.is_current }} دراسة حالية
+                                                    </label>
+                                                </div>
+                                                <div class="col-md-12 mb-2">
+                                                    <label class="form-label">التقدير/المعدل</label>
+                                                    {{ edu_form.grade }}
+                                                </div>
+                                                <div class="col-md-12 mb-2">
+                                                    <label class="form-label">أنشطة إضافية</label>
+                                                    {{ edu_form.description }}
+                                                </div>
+                                            </div>
+                                            <button type="button" class="btn-remove" onclick="removeForm('education', this)">حذف</button>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                    <button type="button" class="btn-add" onclick="addForm('education')">
+                                        <i class="fas fa-plus"></i> إضافة شهادة تعليمية
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- تبويب المهارات -->
+                            <div class="tab-pane fade" id="skills">
+                                <div class="form-section">
+                                    <h4>المهارات</h4>
+                                    {{ skill_formset.management_form }}
+                                    <div id="skill-forms">
+                                        {% for skill_form in skill_formset %}
+                                        <div class="dynamic-formset" id="skill-{{ forloop.counter0 }}">
+                                            <div class="row">
+                                                <div class="col-md-4 mb-2">
+                                                    <label class="form-label">اسم المهارة</label>
+                                                    {{ skill_form.name }}
+                                                </div>
+                                                <div class="col-md-4 mb-2">
+                                                    <label class="form-label">المستوى</label>
+                                                    {{ skill_form.level }}
+                                                </div>
+                                                <div class="col-md-4 mb-2">
+                                                    <label class="form-label">التصنيف</label>
+                                                    {{ skill_form.category }}
+                                                </div>
+                                            </div>
+                                            <button type="button" class="btn-remove" onclick="removeForm('skill', this)">حذف</button>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                    <button type="button" class="btn-add" onclick="addForm('skill')">
+                                        <i class="fas fa-plus"></i> إضافة مهارة
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- تبويب اللغات -->
+                            <div class="tab-pane fade" id="languages">
+                                <div class="form-section">
+                                    <h4>اللغات</h4>
+                                    {{ language_formset.management_form }}
+                                    <div id="language-forms">
+                                        {% for lang_form in language_formset %}
+                                        <div class="dynamic-formset" id="language-{{ forloop.counter0 }}">
+                                            <div class="row">
+                                                <div class="col-md-6 mb-2">
+                                                    <label class="form-label">اللغة</label>
+                                                    {{ lang_form.name }}
+                                                </div>
+                                                <div class="col-md-6 mb-2">
+                                                    <label class="form-label">المستوى</label>
+                                                    {{ lang_form.level }}
+                                                </div>
+                                            </div>
+                                            <button type="button" class="btn-remove" onclick="removeForm('language', this)">حذف</button>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                    <button type="button" class="btn-add" onclick="addForm('language')">
+                                        <i class="fas fa-plus"></i> إضافة لغة
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- تبويب الشهادات -->
+                            <div class="tab-pane fade" id="certificates">
+                                <div class="form-section">
+                                    <h4>الشهادات المهنية</h4>
+                                    {{ certificate_formset.management_form }}
+                                    <div id="certificate-forms">
+                                        {% for cert_form in certificate_formset %}
+                                        <div class="dynamic-formset" id="certificate-{{ forloop.counter0 }}">
+                                            <div class="row">
+                                                <div class="col-md-6 mb-2">
+                                                    <label class="form-label">اسم الشهادة</label>
+                                                    {{ cert_form.name }}
+                                                </div>
+                                                <div class="col-md-6 mb-2">
+                                                    <label class="form-label">الجهة المصدرة</label>
+                                                    {{ cert_form.issuer }}
+                                                </div>
+                                                <div class="col-md-6 mb-2">
+                                                    <label class="form-label">تاريخ الإصدار</label>
+                                                    {{ cert_form.date_issued }}
+                                                </div>
+                                                <div class="col-md-6 mb-2">
+                                                    <label class="form-label">تاريخ الانتهاء</label>
+                                                    {{ cert_form.expiry_date }}
+                                                </div>
+                                                <div class="col-md-6 mb-2">
+                                                    <label class="form-label">معرف الشهادة</label>
+                                                    {{ cert_form.credential_id }}
+                                                </div>
+                                                <div class="col-md-6 mb-2">
+                                                    <label class="form-label">رابط التحقق</label>
+                                                    {{ cert_form.credential_url }}
+                                                </div>
+                                            </div>
+                                            <button type="button" class="btn-remove" onclick="removeForm('certificate', this)">حذف</button>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                    <button type="button" class="btn-add" onclick="addForm('certificate')">
+                                        <i class="fas fa-plus"></i> إضافة شهادة
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg px-5">
+                                <i class="fas fa-save"></i> 
+                                {% if edit_mode %}تحديث السيرة{% else %}حفظ السيرة{% endif %}
+                            </button>
+                            <a href="{% url 'resumes:dashboard' %}" class="btn btn-secondary btn-lg px-4">
+                                <i class="fas fa-times"></i> إلغاء
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// دوال عامة لإدارة النماذج الديناميكية
+
+function addForm(prefix) {
+    // العثور على الحاوية
+    const container = document.getElementById(`${prefix}-forms`);
+    if (!container) {
+        console.error(`Container not found: ${prefix}-forms`);
+        return;
+    }
+    
+    // العثور على آخر نموذج لاستنساخه
+    const existingForms = container.querySelectorAll('.dynamic-formset');
+    const lastForm = existingForms[existingForms.length - 1];
+    
+    if (!lastForm) {
+        console.error(`No existing form found for prefix: ${prefix}`);
+        return;
+    }
+    
+    // استنساخ النموذج الأخير
+    const newForm = lastForm.cloneNode(true);
+    
+    // تفريغ قيم الحقول
+    newForm.querySelectorAll('input, select, textarea').forEach(input => {
+        if (input.type !== 'checkbox') {
+            input.value = '';
+        } else {
+            input.checked = false;
+        }
+    });
+    
+    // إزالة أي أخطاء سابقة
+    newForm.querySelectorAll('.text-danger').forEach(el => el.remove());
+    
+    // الحصول على العدد الجديد
+    let newIndex = existingForms.length;
+    
+    // تحديث جميع أسماء الحقول في النموذج الجديد
+    newForm.querySelectorAll('[name], [id]').forEach(el => {
+        if (el.name) {
+            // تحديث الاسم: مثلاً experiences-0-company -> experiences-1-company
+            const newName = el.name.replace(/-\d+-/, `-${newIndex}-`);
+            el.name = newName;
+        }
+        if (el.id) {
+            // تحديث الـ id
+            const newId = el.id.replace(/-\d+-/, `-${newIndex}-`);
+            el.id = newId;
+        }
+    });
+    
+    // إزالة معرف مؤقت للنموذج الجديد
+    newForm.id = `${prefix}-${newIndex}`;
+    
+    // تحديث زر الحذف
+    const removeBtn = newForm.querySelector('.btn-remove');
+    if (removeBtn) {
+        removeBtn.onclick = function() { removeForm(prefix, this); };
+    }
+    
+    // إضافة النموذج الجديد إلى الحاوية
+    container.appendChild(newForm);
+    
+    // تحديث TOTAL_FORMS
+    const totalFormsInput = document.getElementById(`id_${prefix}-TOTAL_FORMS`);
+    if (totalFormsInput) {
+        totalFormsInput.value = parseInt(totalFormsInput.value) + 1;
+    }
+}
+
+function removeForm(prefix, btnElement) {
+    // العثور على النموذج الأصلي من الزر
+    const formElement = btnElement.closest('.dynamic-formset');
+    if (!formElement) return;
+    
+    // حذف النموذج
+    formElement.remove();
+    
+    // إعادة ترقيم النماذج المتبقية
+    const container = document.getElementById(`${prefix}-forms`);
+    const remainingForms = container.querySelectorAll('.dynamic-formset');
+    
+    for (let i = 0; i < remainingForms.length; i++) {
+        const form = remainingForms[i];
+        form.id = `${prefix}-${i}`;
+        
+        // تحديث أسماء الحقول
+        form.querySelectorAll('[name], [id]').forEach(el => {
+            if (el.name) {
+                const newName = el.name.replace(/-\d+-/, `-${i}-`);
+                el.name = newName;
+            }
+            if (el.id) {
+                const newId = el.id.replace(/-\d+-/, `-${i}-`);
+                el.id = newId;
+            }
+        });
+        
+        // تحديث زر الحذف
+        const removeBtn = form.querySelector('.btn-remove');
+        if (removeBtn) {
+            removeBtn.onclick = function() { removeForm(prefix, this); };
+        }
+    }
+    
+    // تحديث TOTAL_FORMS
+    const totalFormsInput = document.getElementById(`id_${prefix}-TOTAL_FORMS`);
+    if (totalFormsInput) {
+        totalFormsInput.value = remainingForms.length;
+    }
+}
+</script>
+{% endblock %}

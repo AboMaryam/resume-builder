@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}إتمام التبرع عبر PayPal{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-lg text-center">
+                <div class="card-header bg-primary text-white">
+                    <i class="fab fa-paypal fa-3x"></i>
+                    <h3 class="mb-0 mt-2">إتمام التبرع عبر PayPal</h3>
+                </div>
+                <div class="card-body">
+                    <p>سيتم توجيهك إلى PayPal لإتمام عملية التبرع.</p>
+                    <div class="alert alert-info">
+                        <strong>المبلغ:</strong> {{ donation_data.amount }}$
+                    </div>
+                    <form method="post" action="https://www.sandbox.paypal.com/cgi-bin/webscr" target="_blank">
+                        {{ form.render }}
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fab fa-paypal"></i> التوجه إلى PayPal
+                        </button>
+                        <a href="{% url 'donations:donate_page' %}" class="btn btn-secondary">
+                            إلغاء
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

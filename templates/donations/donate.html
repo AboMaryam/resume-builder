@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}ادعم منشئ السيرة الذاتية{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- شريط التقدم -->
+            <div class="card shadow-lg mb-4">
+                <div class="card-body text-center">
+                    <h3><i class="fas fa-heart text-danger"></i> إجمالي التبرعات</h3>
+                    <h2 class="text-primary">{{ total_donations }}$</h2>
+                    <div class="progress" style="height: 10px;">
+                        <div class="progress-bar bg-success" style="width: {{ total_donations_percent|default:0 }}%"></div>
+                    </div>
+                    <p class="text-muted mt-2">شكراً لكل من ساهم في دعم هذا المشروع!</p>
+                </div>
+            </div>
+            
+            <div class="card shadow-lg">
+                <div class="card-header bg-primary text-white text-center py-4">
+                    <i class="fas fa-hand-holding-heart fa-3x mb-2"></i>
+                    <h2 class="mb-0">ادعم تطوير الموقع</h2>
+                    <p class="mb-0 mt-2">تبرعك يساعدني في تحسين الخدمة وإضافة ميزات جديدة</p>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" id="donationForm">
+                        {% csrf_token %}
+                        
+                        <!-- اختيار المبلغ -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">اختر مبلغ التبرع</label>
+                            <div class="row g-2" id="amountButtons">
+                                <div class="col-4 col-md-2">
+                                    <button type="button" class="btn btn-outline-primary w-100 amount-btn" data-amount="5">5$</button>
+                                </div>
+                                <div class="col-4 col-md-2">
+                                    <button type="button" class="btn btn-outline-primary w-100 amount-btn" data-amount="10">10$</button>
+                                </div>
+                                <div class="col-4 col-md-2">
+                                    <button type="button" class="btn btn-outline-primary w-100 amount-btn" data-amount="20">20$</button>
+                                </div>
+                                <div class="col-4 col-md-2">
+                                    <button type="button" class="btn btn-outline-primary w-100 amount-btn" data-amount="50">50$</button>
+                                </div>
+                                <div class="col-4 col-md-2">
+                                    <button type="button" class="btn btn-outline-primary w-100 amount-btn" data-amount="100">100$</button>
+                                </div>
+                                <div class="col-4 col-md-2">
+                                    <button type="button" class="btn btn-outline-secondary w-100" id="customAmountBtn">مخصص</button>
+                                </div>
+                            </div>
+                            <input type="hidden" name="amount_select" id="amount_select" value="5">
+                            <input type="number" name="amount_custom" id="amount_custom" class="form-control mt-2" placeholder="أدخل المبلغ المخصص" style="display: none;">
+                        </div>
+                        
+                        <!-- معلومات المتبرع -->
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">الاسم</label>
+                                <input type="text" name="donor_name" class="form-control" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">البريد الإلكتروني</label>
+                                <input type="email" name="donor_email" class="form-control" required>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">رسالة (اختياري)</label>
+                            <textarea name="message" class="form-control" rows="3" placeholder="كلمة تشجيع أو اقتراح..."></textarea>
+                        </div>
+                        
+                        <!-- طريقة الدفع -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">طريقة الدفع</label>
+                            <div class="d-flex gap-3">
+                                <div class="form-check">
+                                    <input type="radio" name="payment_method" value="paypal" class="form-check-input" id="paypalRadio" checked>
+                                    <label class="form-check-label" for="paypalRadio">
+                                        <i class="fab fa-paypal text-primary"></i> PayPal
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input type="radio" name="payment_method" value="stripe" class="form-check-input" id="stripeRadio">
+                                    <label class="form-check-label" for="stripeRadio">
+                                        <i class="fab fa-cc-visa"></i> <i class="fab fa-cc-mastercard"></i> بطاقة ائتمان (Stripe)
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-success btn-lg w-100">
+                            <i class="fas fa-hand-holding-heart"></i> تبرع الآن
+                        </button>
+                    </form>
+                    
+                    <hr class="my-4">
+                    
+                    <div class="text-center text-muted small">
+                        <p>⚠️ هذه تبرعات اختيارية تماماً. جميع الخدمات الأساسية تبقى مجانية.</p>
+                        <p>💰 100% من تبرعاتك تذهب لتطوير وتحسين الخدمة.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- التبرعات الأخيرة -->
+            {% if recent_donations %}
+            <div class="card shadow-lg mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-history"></i> آخر المتبرعين</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        {% for donation in recent_donations %}
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>{{ donation.donor_name }}</strong>
+                                    {% if donation.message %}
+                                    <p class="text-muted small mb-0">"{{ donation.message|truncatechars:50 }}"</p>
+                                    {% endif %}
+                                </div>
+                                <span class="badge bg-success">{{ donation.amount }}$</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+// زر اختيار المبلغ
+document.querySelectorAll('.amount-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        document.getElementById('amount_select').value = this.dataset.amount;
+        document.getElementById('amount_custom').style.display = 'none';
+        document.querySelectorAll('.amount-btn').forEach(b => b.classList.remove('btn-primary', 'active'));
+        this.classList.add('btn-primary', 'active');
+    });
+});
+
+document.getElementById('customAmountBtn').addEventListener('click', function() {
+    document.getElementById('amount_select').value = 'custom';
+    document.getElementById('amount_custom').style.display = 'block';
+});
+
+// معالج إرسال النموذج
+document.getElementById('donationForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const paymentMethod = document.querySelector('input[name="payment_method"]:checked').value;
+    
+    if (paymentMethod === 'paypal') {
+        // إرسال عادي لتوجيه إلى PayPal
+        this.submit();
+        return;
+    }
+    
+    // معالجة Stripe
+    const amount = document.getElementById('amount_select').value === 'custom' 
+        ? document.getElementById('amount_custom').value 
+        : document.getElementById('amount_select').value;
+    
+    if (!amount || amount <= 0) {
+        alert('الرجاء اختيار مبلغ التبرع');
+        return;
+    }
+    
+    const response = await fetch('/donations/create-stripe-session/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+        },
+        body: JSON.stringify({
+            amount: amount,
+            email: document.querySelector('[name=donor_email]').value,
+            name: document.querySelector('[name=donor_name]').value,
+            message: document.querySelector('[name=message]').value,
+        }),
+    });
+    
+    const data = await response.json();
+    
+    if (data.sessionId) {
+        const stripe = Stripe('{{ stripe_public_key }}');
+        await stripe.redirectToCheckout({ sessionId: data.sessionId });
+    } else {
+        alert('حدث خطأ، يرجى المحاولة مرة أخرى');
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,427 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ resume.full_name }} - السيرة الذاتية{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <div class="col-12 text-center mb-4">
+            <h1 class="display-5">السيرة الذاتية لـ {{ resume.full_name }}</h1>
+            <div class="alert alert-info alert-dismissible fade show" role="alert">
+                <i class="fas fa-info-circle"></i> هذه سيرة ذاتية عامة - تم إنشاؤها باستخدام منشئ السير الذاتية الاحترافية
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            
+            <!-- شريط الإجراءات -->
+            <div class="btn-group">
+                <button onclick="window.print()" class="btn btn-outline-secondary">
+                    <i class="fas fa-print"></i> طباعة
+                </button>
+                <button onclick="copyPublicLink()" class="btn btn-outline-info">
+                    <i class="fas fa-copy"></i> نسخ الرابط
+                </button>
+                <a href="{% url 'resumes:home' %}" class="btn btn-outline-primary">
+                    <i class="fas fa-home"></i> الصفحة الرئيسية
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg">
+                <div class="card-body p-5">
+                    
+                    <!-- اختيار القالب حسب نوع القالب المختار -->
+                    {% if resume.template == 'modern' %}
+                    <div class="modern-template">
+                    {% elif resume.template == 'professional' %}
+                    <div class="professional-template">
+                    {% elif resume.template == 'creative' %}
+                    <div class="creative-template">
+                    {% else %}
+                    <div class="minimal-template">
+                    {% endif %}
+                    
+                        <!-- ========================================== -->
+                        <!-- الرأس / المعلومات الشخصية -->
+                        <!-- ========================================== -->
+                        <div class="text-center mb-4">
+                            {% if resume.profile_image %}
+                            <img src="{{ resume.profile_image.url }}" class="rounded-circle mb-3" style="width: 150px; height: 150px; object-fit: cover; border: 3px solid #007bff;">
+                            {% endif %}
+                            <h1 class="display-4">{{ resume.full_name }}</h1>
+                            <h3 class="text-primary">{{ resume.job_title }}</h3>
+                            <p class="text-muted">
+                                <i class="fas fa-envelope"></i> {{ resume.email }} |
+                                <i class="fas fa-phone"></i> {{ resume.phone }}
+                            </p>
+                            {% if resume.address %}
+                            <p class="text-muted">
+                                <i class="fas fa-map-marker-alt"></i> {{ resume.address }}
+                            </p>
+                            {% endif %}
+                            {% if resume.birth_date %}
+                            <p class="text-muted">
+                                <i class="fas fa-birthday-cake"></i> تاريخ الميلاد: {{ resume.birth_date|date:"Y-m-d" }}
+                            </p>
+                            {% endif %}
+                            
+                            <!-- الروابط الاجتماعية -->
+                            {% if resume.linkedin or resume.github or resume.personal_website %}
+                            <div class="mt-3">
+                                {% if resume.linkedin %}
+                                <a href="{{ resume.linkedin }}" class="btn btn-sm btn-outline-primary" target="_blank">
+                                    <i class="fab fa-linkedin"></i> LinkedIn
+                                </a>
+                                {% endif %}
+                                {% if resume.github %}
+                                <a href="{{ resume.github }}" class="btn btn-sm btn-outline-dark" target="_blank">
+                                    <i class="fab fa-github"></i> GitHub
+                                </a>
+                                {% endif %}
+                                {% if resume.personal_website %}
+                                <a href="{{ resume.personal_website }}" class="btn btn-sm btn-outline-info" target="_blank">
+                                    <i class="fas fa-globe"></i> الموقع الشخصي
+                                </a>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- ========================================== -->
+                        <!-- الملخص المهني -->
+                        <!-- ========================================== -->
+                        {% if resume.summary %}
+                        <div class="mb-4">
+                            <h4 class="border-bottom pb-2">
+                                <i class="fas fa-user-circle"></i> الملخص المهني
+                            </h4>
+                            <p class="lead" style="font-size: 1rem;">{{ resume.summary }}</p>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- ========================================== -->
+                        <!-- الخبرات العملية -->
+                        <!-- ========================================== -->
+                        {% if resume.experiences.all %}
+                        <div class="mb-4">
+                            <h4 class="border-bottom pb-2">
+                                <i class="fas fa-briefcase"></i> الخبرات العملية
+                            </h4>
+                            {% for exp in resume.experiences.all %}
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h5 class="mb-1">{{ exp.position }}</h5>
+                                        <h6 class="text-muted">{{ exp.company }}</h6>
+                                    </div>
+                                    <span class="badge bg-secondary">
+                                        {{ exp.start_date|date:"Y-m-d" }} - 
+                                        {% if exp.is_current %}الحاضر{% else %}{{ exp.end_date|date:"Y-m-d" }}{% endif %}
+                                    </span>
+                                </div>
+                                {% if exp.location %}
+                                <p class="text-muted small">
+                                    <i class="fas fa-location-dot"></i> {{ exp.location }}
+                                </p>
+                                {% endif %}
+                                <p>{{ exp.description|linebreaks }}</p>
+                            </div>
+                            {% if not forloop.last %}<hr>{% endif %}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        
+                        <!-- ========================================== -->
+                        <!-- المشاريع (إذا كانت موجودة) -->
+                        <!-- ========================================== -->
+                        {% if resume.projects.all %}
+                        <div class="mb-4">
+                            <h4 class="border-bottom pb-2">
+                                <i class="fas fa-project-diagram"></i> المشاريع
+                            </h4>
+                            {% for project in resume.projects.all %}
+                            <div class="mb-3">
+                                <h5>{{ project.name }}</h5>
+                                {% if project.technologies %}
+                                <p class="text-muted small">
+                                    <i class="fas fa-code"></i> التقنيات: {{ project.technologies }}
+                                </p>
+                                {% endif %}
+                                <p>{{ project.description|linebreaks }}</p>
+                                {% if project.project_url or project.github_url %}
+                                <div class="mt-2">
+                                    {% if project.project_url %}
+                                    <a href="{{ project.project_url }}" class="btn btn-sm btn-outline-primary" target="_blank">
+                                        <i class="fas fa-external-link-alt"></i> عرض المشروع
+                                    </a>
+                                    {% endif %}
+                                    {% if project.github_url %}
+                                    <a href="{{ project.github_url }}" class="btn btn-sm btn-outline-dark" target="_blank">
+                                        <i class="fab fa-github"></i> GitHub
+                                    </a>
+                                    {% endif %}
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% if not forloop.last %}<hr>{% endif %}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        
+                        <!-- ========================================== -->
+                        <!-- التعليم -->
+                        <!-- ========================================== -->
+                        {% if resume.educations.all %}
+                        <div class="mb-4">
+                            <h4 class="border-bottom pb-2">
+                                <i class="fas fa-graduation-cap"></i> التعليم
+                            </h4>
+                            {% for edu in resume.educations.all %}
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h5 class="mb-1">{{ edu.degree }} - {{ edu.field_of_study }}</h5>
+                                        <h6 class="text-muted">{{ edu.institution }}</h6>
+                                    </div>
+                                    <span class="badge bg-secondary">
+                                        {{ edu.start_date|date:"Y-m-d" }} - 
+                                        {% if edu.is_current %}الحاضر{% else %}{{ edu.end_date|date:"Y-m-d" }}{% endif %}
+                                    </span>
+                                </div>
+                                {% if edu.grade %}
+                                <p class="text-muted small">
+                                    <i class="fas fa-star"></i> التقدير: {{ edu.grade }}
+                                </p>
+                                {% endif %}
+                                {% if edu.description %}
+                                <p>{{ edu.description|linebreaks }}</p>
+                                {% endif %}
+                            </div>
+                            {% if not forloop.last %}<hr>{% endif %}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        
+                        <!-- ========================================== -->
+                        <!-- المهارات -->
+                        <!-- ========================================== -->
+                        {% if resume.skills.all %}
+                        <div class="mb-4">
+                            <h4 class="border-bottom pb-2">
+                                <i class="fas fa-code"></i> المهارات
+                            </h4>
+                            <div class="row">
+                                {% regroup resume.skills.all by category as skill_categories %}
+                                {% if skill_categories %}
+                                    {% for category in skill_categories %}
+                                    {% if category.grouper %}
+                                    <div class="col-md-6 mb-3">
+                                        <h6 class="text-primary">{{ category.grouper }}</h6>
+                                        {% for skill in category.list %}
+                                        <div class="mb-2">
+                                            <strong>{{ skill.name }}</strong>
+                                            <div class="progress" style="height: 5px;">
+                                                <div class="progress-bar" style="width: 
+                                                    {% if skill.level == 'expert' %}100%
+                                                    {% elif skill.level == 'advanced' %}80%
+                                                    {% elif skill.level == 'intermediate' %}60%
+                                                    {% elif skill.level == 'beginner' %}30%
+                                                    {% else %}50%{% endif %}">
+                                                </div>
+                                            </div>
+                                            <small class="text-muted">{{ skill.get_level_display }}</small>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                    {% endif %}
+                                    {% endfor %}
+                                {% else %}
+                                    {% for skill in resume.skills.all %}
+                                    <div class="col-md-6 mb-2">
+                                        <strong>{{ skill.name }}</strong>
+                                        <div class="progress" style="height: 5px;">
+                                            <div class="progress-bar" style="width: 
+                                                {% if skill.level == 'expert' %}100%
+                                                {% elif skill.level == 'advanced' %}80%
+                                                {% elif skill.level == 'intermediate' %}60%
+                                                {% elif skill.level == 'beginner' %}30%
+                                                {% else %}50%{% endif %}">
+                                            </div>
+                                        </div>
+                                        <small class="text-muted">{{ skill.get_level_display }}</small>
+                                    </div>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- ========================================== -->
+                        <!-- اللغات -->
+                        <!-- ========================================== -->
+                        {% if resume.languages.all %}
+                        <div class="mb-4">
+                            <h4 class="border-bottom pb-2">
+                                <i class="fas fa-language"></i> اللغات
+                            </h4>
+                            <div class="row">
+                                {% for lang in resume.languages.all %}
+                                <div class="col-md-6 mb-2">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <strong>{{ lang.name }}</strong>
+                                        <span class="badge bg-info">{{ lang.get_level_display }}</span>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <!-- ========================================== -->
+                        <!-- الشهادات المهنية -->
+                        <!-- ========================================== -->
+                        {% if resume.certificates.all %}
+                        <div class="mb-4">
+                            <h4 class="border-bottom pb-2">
+                                <i class="fas fa-certificate"></i> الشهادات المهنية
+                            </h4>
+                            <div class="list-group">
+                                {% for cert in resume.certificates.all %}
+                                <div class="list-group-item">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <h6 class="mb-1">{{ cert.name }}</h6>
+                                            <p class="mb-1 text-muted small">{{ cert.issuer }}</p>
+                                        </div>
+                                        <small class="text-muted">{{ cert.date_issued|date:"Y-m-d" }}</small>
+                                    </div>
+                                    {% if cert.expiry_date %}
+                                    <small class="text-muted">تنتهي: {{ cert.expiry_date|date:"Y-m-d" }}</small>
+                                    {% endif %}
+                                    {% if cert.credential_id %}
+                                    <br><small class="text-muted">المعرف: {{ cert.credential_id }}</small>
+                                    {% endif %}
+                                    {% if cert.credential_url %}
+                                    <br><a href="{{ cert.credential_url }}" target="_blank" class="small">التحقق من الشهادة</a>
+                                    {% endif %}
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                    </div>
+                    
+                    <!-- تذييل الصفحة -->
+                    <hr class="mt-4">
+                    <div class="text-center text-muted small">
+                        <p>تم إنشاء هذه السيرة الذاتية باستخدام <strong>منشئ السير الذاتية الاحترافية</strong></p>
+                        <p>تاريخ الإنشاء: {{ resume.created_at|date:"Y-m-d" }} | آخر تحديث: {{ resume.updated_at|date:"Y-m-d" }}</p>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- أنماط القوالب المختلفة -->
+<style>
+    /* القالب الحديث - ألوان متدرجة */
+    .modern-template h1, .modern-template h3 {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    .modern-template .border-bottom {
+        border-image: linear-gradient(135deg, #667eea, #764ba2) 1;
+        border-bottom-style: solid;
+    }
+    
+    /* القالب الاحترافي - كلاسيكي أنيق */
+    .professional-template {
+        font-family: 'Times New Roman', 'Georgia', serif;
+    }
+    .professional-template h4 {
+        border-bottom: 3px solid #2c3e50;
+        font-weight: bold;
+    }
+    .professional-template .badge {
+        background-color: #2c3e50 !important;
+    }
+    
+    /* القالب الإبداعي - ألوان زاهية */
+    .creative-template .progress-bar {
+        background: linear-gradient(90deg, #ff6b6b, #4ecdc4);
+    }
+    .creative-template h4 {
+        color: #ff6b6b;
+    }
+    .creative-template .btn-outline-primary {
+        color: #4ecdc4;
+        border-color: #4ecdc4;
+    }
+    
+    /* القالب البسيط - نظيف وواضح */
+    .minimal-template {
+        font-family: 'Arial', 'Helvetica', sans-serif;
+    }
+    .minimal-template .card {
+        border: none;
+        box-shadow: none;
+    }
+    .minimal-template .border-bottom {
+        border-bottom: 1px solid #ddd !important;
+    }
+    
+    /* أنماط عامة للطباعة */
+    @media print {
+        .btn-group, .alert, footer, nav, .btn-close {
+            display: none !important;
+        }
+        .card {
+            box-shadow: none !important;
+            border: none !important;
+        }
+        body {
+            background: white !important;
+        }
+    }
+</style>
+
+<script>
+function copyPublicLink() {
+    const url = window.location.href;
+    navigator.clipboard.writeText(url).then(function() {
+        alert('✅ تم نسخ رابط السيرة العامة! يمكنك مشاركته الآن.');
+    }).catch(function() {
+        alert('❌ حدث خطأ. الرجاء نسخ الرابط يدوياً:\n' + url);
+    });
+}
+</script>
+
+{% block extra_css %}
+<style>
+    /* تحسينات إضافية للعرض */
+    .list-group-item {
+        background: transparent;
+        border-left: none;
+        border-right: none;
+    }
+    .list-group-item:first-child {
+        border-top: none;
+    }
+    .list-group-item:last-child {
+        border-bottom: none;
+    }
+    hr {
+        margin: 1rem 0;
+        opacity: 0.5;
+    }
+</style>
+{% endblock %}
+{% endblock %}

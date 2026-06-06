@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% load socialaccount %}
+
+{% block title %}تسجيل الدخول{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center min-vh-100 align-items-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-primary text-white text-center py-4">
+                    <i class="fas fa-sign-in-alt fa-3x mb-2"></i>
+                    <h3 class="mb-0">مرحباً بعودتك</h3>
+                    <p class="mb-0 mt-2">سجل دخولك للوصول إلى سيرك الذاتية</p>
+                </div>
+                
+                <div class="card-body p-4">
+                    <form method="POST" action="{% url 'account_login' %}">
+                        {% csrf_token %}
+                        
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        
+                        <div class="mb-3">
+                            <label for="id_login" class="form-label">
+                                <i class="fas fa-envelope"></i> البريد الإلكتروني
+                            </label>
+                            <input type="email" name="login" id="id_login" class="form-control form-control-lg" 
+                                   placeholder="example@email.com" required autofocus>
+                            {% if form.login.errors %}
+                            <div class="text-danger small">{{ form.login.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="id_password" class="form-label">
+                                <i class="fas fa-lock"></i> كلمة المرور
+                            </label>
+                            <input type="password" name="password" id="id_password" class="form-control form-control-lg" 
+                                   placeholder="••••••••" required>
+                            {% if form.password.errors %}
+                            <div class="text-danger small">{{ form.password.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" name="remember" id="id_remember" class="form-check-input">
+                            <label for="id_remember" class="form-check-label">
+                                تذكرني
+                            </label>
+                        </div>
+                        
+                        {% if redirect_field_value %}
+                        <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}">
+                        {% endif %}
+                        
+                        <button type="submit" class="btn btn-primary btn-lg w-100 mb-3">
+                            <i class="fas fa-sign-in-alt"></i> تسجيل الدخول
+                        </button>
+                        
+                        <div class="text-center mb-3">
+                            <a href="{% url 'account_reset_password' %}" class="text-muted">
+                                نسيت كلمة المرور؟
+                            </a>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <div class="text-center mb-3">
+                            <p class="text-muted">أو سجل دخول باستخدام</p>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <a href="{% provider_login_url 'google' %}" class="btn btn-outline-danger btn-lg">
+                                <i class="fab fa-google"></i> Google
+                            </a>
+                            <a href="{% provider_login_url 'facebook' %}" class="btn btn-outline-primary btn-lg">
+                                <i class="fab fa-facebook"></i> Facebook
+                            </a>
+                            <a href="{% provider_login_url 'github' %}" class="btn btn-outline-dark btn-lg">
+                                <i class="fab fa-github"></i> GitHub
+                            </a>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <div class="text-center">
+                            <p class="mb-0">
+                                ليس لديك حساب؟ 
+                                <a href="{% url 'account_signup' %}" class="text-primary fw-bold">
+                                    إنشاء حساب جديد
+                                </a>
+                            </p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5 pt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 text-center text-white">
+            <h1 class="display-4 fw-bold mb-4">أنشئ سيرتك الذاتية باحترافية</h1>
+            <p class="lead mb-5">سيرة ذاتية مميزة تفتح لك أبواب الوظائف. قوالب عصرية، تصدير PDF، ومشاركة سهلة.</p>
+            
+            {% if not user.is_authenticated %}
+            <div class="d-grid gap-3 d-sm-flex justify-content-sm-center">
+                <a href="{% url 'account_signup' %}" class="btn btn-primary btn-lg px-4 me-3">
+                    <i class="fas fa-user-plus"></i> ابدأ مجاناً
+                </a>
+                <a href="{% url 'account_login' %}" class="btn btn-outline-light btn-lg px-4">
+                    <i class="fas fa-sign-in-alt"></i> تسجيل الدخول
+                </a>
+            </div>
+            {% else %}
+            <div class="d-grid gap-3 d-sm-flex justify-content-sm-center">
+                <a href="{% url 'resumes:create' %}" class="btn btn-primary btn-lg px-4">
+                    <i class="fas fa-plus"></i> أنشئ سيرتك الآن
+                </a>
+                <a href="{% url 'resumes:dashboard' %}" class="btn btn-outline-light btn-lg px-4">
+                    <i class="fas fa-folder-open"></i> سيرتي الذاتية
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- ميزات الموقع -->
+    <div class="row mt-5 pt-5 justify-content-center">
+        <div class="col-md-10">
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="card text-center p-4 h-100 bg-white bg-opacity-10 text-white border-0">
+                        <i class="fas fa-magic fa-3x mb-3"></i>
+                        <h4>قوالب احترافية</h4>
+                        <p>اختر من بين عدة قوالب عصرية تناسب مجالك</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center p-4 h-100 bg-white bg-opacity-10 text-white border-0">
+                        <i class="fas fa-download fa-3x mb-3"></i>
+                        <h4>تصدير PDF</h4>
+                        <p>حمّل سيرتك الذاتية بصيغة PDF بجودة عالية</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center p-4 h-100 bg-white bg-opacity-10 text-white border-0">
+                        <i class="fas fa-cloud-upload-alt fa-3x mb-3"></i>
+                        <h4>حفظ سحابي</h4>
+                        <p>احفظ سيرتك الذاتية وعدّل عليها في أي وقت</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

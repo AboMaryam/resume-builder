@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ resume.full_name }} - السيرة الذاتية</title>
+    
+    {% if resume.template == 'modern' %}
+    <style>
+        /* ========== قالب حديث ========== */
+        @page { size: A4; margin: 2cm; }
+        body { font-family: 'DejaVu Sans', 'Tajawal', sans-serif; background: #f0f2f5; }
+        .container { max-width: 100%; margin: 0 auto; background: white; }
+        .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 40px; border-radius: 0 0 30px 30px; }
+        .header h1 { font-size: 32px; margin-bottom: 10px; }
+        .section { margin-bottom: 25px; padding: 0 20px; }
+        .section-title { color: #667eea; border-right: 4px solid #667eea; padding-right: 15px; }
+        .card { background: #f8f9fa; padding: 15px; border-radius: 15px; margin-bottom: 15px; }
+    </style>
+    {% elif resume.template == 'professional' %}
+    <style>
+        /* ========== قالب احترافي ========== */
+        @page { size: A4; margin: 2cm; }
+        body { font-family: 'Times New Roman', 'Georgia', serif; color: #2c3e50; }
+        .header { text-align: center; border-bottom: 3px solid #2c3e50; padding-bottom: 20px; margin-bottom: 30px; }
+        .header h1 { font-size: 28px; margin-bottom: 5px; }
+        .section-title { font-size: 18px; font-weight: bold; background: #2c3e50; color: white; padding: 8px 15px; border-radius: 5px; margin-top: 20px; }
+        .two-columns { display: flex; gap: 30px; }
+        .left-column { flex: 1; }
+        .right-column { flex: 2; }
+    </style>
+    {% elif resume.template == 'creative' %}
+    <style>
+        /* ========== قالب إبداعي ========== */
+        @page { size: A4; margin: 2cm; }
+        body { font-family: 'Arial', sans-serif; background: #fff9f0; }
+        .header { background: #ff6b6b; color: white; padding: 30px; clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%); }
+        .header h1 { font-size: 36px; letter-spacing: 2px; }
+        .section-title { color: #ff6b6b; font-size: 20px; border-bottom: 3px dotted #ff6b6b; display: inline-block; }
+        .skills-tag { display: inline-block; background: #ffeb3b; color: #333; padding: 5px 12px; border-radius: 20px; margin: 3px; }
+    </style>
+    {% else %}
+    <style>
+        /* ========== قالب بسيط ========== */
+        @page { size: A4; margin: 2cm; }
+        body { font-family: 'Arial', sans-serif; line-height: 1.5; }
+        .header { text-align: center; margin-bottom: 25px; }
+        .section-title { font-size: 16px; font-weight: bold; border-bottom: 1px solid #ddd; padding-bottom: 5px; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+    </style>
+    {% endif %}
+</style>
+</head>
+<body>
+
+{% if resume.template == 'modern' %}
+    <!-- قالب حديث -->
+    <div class="container">
+        <div class="header">
+            <h1>{{ resume.full_name }}</h1>
+            <p>{{ resume.job_title }}</p>
+            <p>{{ resume.email }} | {{ resume.phone }}</p>
+        </div>
+        
+        {% if resume.summary %}
+        <div class="section">
+            <h3 class="section-title">الملخص المهني</h3>
+            <p>{{ resume.summary }}</p>
+        </div>
+        {% endif %}
+        
+        {% if resume.experiences.all %}
+        <div class="section">
+            <h3 class="section-title">الخبرات العملية</h3>
+            {% for exp in resume.experiences.all %}
+            <div class="card">
+                <h4>{{ exp.position }} - {{ exp.company }}</h4>
+                <p>{{ exp.start_date|date:"Y" }} - {% if exp.is_current %}الحاضر{% else %}{{ exp.end_date|date:"Y" }}{% endif %}</p>
+                <p>{{ exp.description|truncatewords:50 }}</p>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+{% elif resume.template == 'professional' %}
+    <!-- قالب احترافي (عمودين) -->
+    <div class="header">
+        <h1>{{ resume.full_name }}</h1>
+        <p>{{ resume.job_title }}</p>
+        <p>{{ resume.email }} | {{ resume.phone }} | {{ resume.address }}</p>
+    </div>
+    
+    <div class="two-columns">
+        <div class="left-column">
+            {% if resume.skills.all %}
+            <div class="section">
+                <div class="section-title">المهارات</div>
+                {% for skill in resume.skills.all %}
+                <p>• {{ skill.name }} ({{ skill.get_level_display }})</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+            
+            {% if resume.languages.all %}
+            <div class="section">
+                <div class="section-title">اللغات</div>
+                {% for lang in resume.languages.all %}
+                <p>• {{ lang.name }} - {{ lang.get_level_display }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="right-column">
+            {% if resume.summary %}
+            <div class="section">
+                <div class="section-title">نبذة عني</div>
+                <p>{{ resume.summary }}</p>
+            </div>
+            {% endif %}
+            
+            {% if resume.experiences.all %}
+            <div class="section">
+                <div class="section-title">الخبرات</div>
+                {% for exp in resume.experiences.all %}
+                <h4>{{ exp.position }} @ {{ exp.company }}</h4>
+                <p>{{ exp.description|truncatewords:80 }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+{% elif resume.template == 'creative' %}
+    <!-- قالب إبداعي -->
+    <div class="header">
+        <h1>{{ resume.full_name }}</h1>
+        <p>{{ resume.job_title }}</p>
+    </div>
+    
+    <div class="section">
+        <div class="section-title">من أنا؟</div>
+        <p>{{ resume.summary }}</p>
+    </div>
+    
+    <div class="section">
+        <div class="section-title">خبراتي</div>
+        {% for exp in resume.experiences.all %}
+        <div style="margin-bottom: 20px;">
+            <h4>✨ {{ exp.position }} - {{ exp.company }}</h4>
+            <p>{{ exp.description|truncatewords:60 }}</p>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <div class="section">
+        <div class="section-title">مهاراتي</div>
+        <div>
+            {% for skill in resume.skills.all %}
+            <span class="skills-tag">{{ skill.name }}</span>
+            {% endfor %}
+        </div>
+    </div>
+
+{% else %}
+    <!-- قالب بسيط (Minimal) -->
+    <div class="header">
+        <h1>{{ resume.full_name }}</h1>
+        <p>{{ resume.job_title }}</p>
+        <hr>
+        <p>{{ resume.email }} | {{ resume.phone }}</p>
+    </div>
+    
+    <div class="section">
+        <div class="section-title">الملخص</div>
+        <p>{{ resume.summary }}</p>
+    </div>
+    
+    <div class="section">
+        <div class="section-title">الخبرات</div>
+        {% for exp in resume.experiences.all %}
+        <p><strong>{{ exp.position }}</strong> - {{ exp.company }} ({{ exp.start_date|date:"Y" }}-{% if exp.is_current %}الآن{% else %}{{ exp.end_date|date:"Y" }}{% endif %})</p>
+        <p>{{ exp.description|truncatewords:40 }}</p>
+        {% endfor %}
+    </div>
+    
+    <div class="section">
+        <div class="section-title">المهارات</div>
+        <p>{% for skill in resume.skills.all %}{{ skill.name }}{% if not forloop.last %} • {% endif %}{% endfor %}</p>
+    </div>
+{% endif %}
+
+</body>
+</html>
