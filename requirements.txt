@@ -1,35 +1,61 @@
-# إطار العمل الأساسي
-Django==5.0.6
-
-# تسجيل الدخول المتعدد (Google, Facebook, GitHub, etc.)
-django-allauth==0.63.4
-
-# معالجة الصور (للصورة الشخصية)
-Pillow==10.3.0
-
-# إنشاء ملفات PDF احترافية
-WeasyPrint==62.3
-
-# حماية المفاتيح السرية وإعدادات البيئة
-python-dotenv==1.0.1
-
-# تحسين أداء قاعدة البيانات (اختياري للمرحلة المتقدمة)
-django-debug-toolbar==4.3.0
-
-# معالجة النماذج الديناميكية (لإضافة خبرات متعددة)
-django-dynamic-formsets==0.2.0
-
-# لإرسال البريد الإلكتروني (لتأكيد الحساب)
-django-crispy-forms==2.1
-crispy-bootstrap5==2024.2
-
-# لواجهة برمجة تطبيقات REST (للمستقبل إذا أردت تطبيق موبايل)
-djangorestframework==3.15.1
-
-# لإدارة المهام غير المتزامنة (مثل إرسال البريد في الخلفية)
-celery==5.4.0
-redis==5.0.1
-
-# أدوات التنسيق والجودة
-black==24.4.2
-flake8==7.0.0
+amqp==5.3.1
+asgiref==3.11.1
+billiard==4.2.4
+black==26.5.1
+brotli==1.2.0
+celery==5.6.3
+certifi==2026.5.20
+cffi==2.0.0
+charset-normalizer==3.4.7
+click==8.4.1
+click-didyoumean==0.3.1
+click-plugins==1.1.1.2
+click-repl==0.3.0
+crispy-bootstrap5==2026.3
+cryptography==48.0.0
+cssselect2==0.9.0
+Django==6.0.6
+django-allauth==65.18.0
+django-crispy-forms==2.6
+django-debug-toolbar==6.3.0
+django-dynamic-formsets==0.0.8
+django-paypal==2.1
+djangorestframework==3.17.1
+flake8==7.3.0
+fonttools==4.63.0
+html5lib==1.1
+idna==3.18
+kombu==5.6.2
+mccabe==0.7.0
+mypy_extensions==1.1.0
+packaging==26.2
+pathspec==1.1.1
+paypal==1.2.5
+pillow==12.2.0
+platformdirs==4.10.0
+prompt_toolkit==3.0.52
+pycodestyle==2.14.0
+pycparser==3.0
+pydyf==0.12.1
+pyflakes==3.4.0
+PyJWT==2.10.1
+pyphen==0.17.2
+python-dateutil==2.9.0.post0
+python-dotenv==1.2.2
+pytokens==0.4.1
+pytz==2026.2
+redis==8.0.0
+requests==2.34.2
+six==1.17.0
+sqlparse==0.5.5
+stripe==15.2.0
+tinycss2==1.5.1
+typing_extensions==4.15.0
+tzdata==2026.2
+tzlocal==5.3.1
+urllib3==2.7.0
+vine==5.1.0
+wcwidth==0.8.0
+weasyprint==60.2
+webencodings==0.5.1
+zopfli==0.4.2
